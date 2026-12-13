@@ -17,6 +17,6 @@
         }
     },
     "homepage": "https://github.com/moexx399/ghstat",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "description": "GitHub Actions and commit check status for your repos, as a TUI, CLI summary and tmux badge"
 }
