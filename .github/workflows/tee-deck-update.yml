@@ -1,0 +1,44 @@
+# Keeps bucket/tee-deck.json on Tee Deck's latest release: checks every 4 hours
+# (or run it by hand from the Actions tab right after a release), copies the
+# manifest the release carries once its zip's SHA-256 checks out, commits, then
+# install-tests it.
+name: tee-deck update
+
+on:
+  schedule:
+    - cron: "47 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: tee-deck-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(python3 scripts/update_tee_deck.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$version" ]; then echo "tee-deck.json is up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/tee-deck.json
+          git commit -m "tee-deck $version"
+          git pull --rebase --quiet   # another updater may have pushed meanwhile
+          git push
+
+  test:
+    # a push made with GITHUB_TOKEN doesn't start other workflows, so test here
+    needs: update
+    if: needs.update.outputs.version != ''
+    uses: ./.github/workflows/tee-deck-test.yml
+    with:
+      ref: main

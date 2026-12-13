@@ -1,0 +1,63 @@
+# Installs Tee Deck with Scoop on Windows from this bucket, starts it, and checks that it serves its
+# page and keeps its settings in Scoop's persist folder (so scoop update doesn't lose them).
+name: tee-deck install test
+
+on:
+  push:
+    paths: [bucket/tee-deck.json, .github/workflows/tee-deck-test.yml]
+  pull_request:
+    paths: [bucket/tee-deck.json, .github/workflows/tee-deck-test.yml]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+
+jobs:
+  install:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: bucket-repo
+
+      - name: Install Scoop
+        run: |
+          Invoke-RestMethod get.scoop.sh -OutFile install.ps1
+          .\install.ps1 -RunAsAdmin   # the runner is an administrator
+          Join-Path $env:USERPROFILE "scoop\shims" | Out-File $env:GITHUB_PATH -Append
+
+      - name: scoop install
+        run: |
+          # straight from the checked-out manifest (Scoop won't add a bucket from a
+          # local folder), so pull requests test their own version of it
+          scoop install "$env:GITHUB_WORKSPACE\bucket-repo\bucket\tee-deck.json"   # checks the hash
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          scoop list tee-deck
+
+      - name: Run it
+        run: |
+          $want = (Get-Content bucket-repo\bucket\tee-deck.json | ConvertFrom-Json).version
+          $app = Join-Path $env:USERPROFILE "scoop\apps\tee-deck\current"
+          $data = Join-Path $app "data"
+          # the same arguments as the shim and the Start menu shortcut
+          Start-Process -FilePath (Join-Path $app "tee-deck.exe") -ArgumentList "-config", "`"$data\config.yaml`""
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep -Seconds 1
+            try { if ((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8800/).StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          $log = Get-Content "$data\tee-deck.log" -ErrorAction SilentlyContinue | Out-String
+          $log
+          taskkill /IM tee-deck.exe /F | Out-Null
+          if (-not $ok) { throw "Tee Deck didn't serve its page on :8800" }
+          if ($log -notmatch "Tee Deck v$([regex]::Escape($want)) ") { throw "not version $want" }
+          $persisted = Join-Path $env:USERPROFILE "scoop\persist\tee-deck\data\config.yaml"
+          if (-not (Test-Path $persisted)) {
+            throw "config.yaml isn't in $persisted, so it'd be lost on scoop update"
+          }
