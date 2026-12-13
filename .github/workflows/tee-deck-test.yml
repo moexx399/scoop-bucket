@@ -26,13 +26,23 @@ jobs:
           ref: ${{ inputs.ref }}
           path: bucket-repo
 
+      - name: Is there a manifest yet?
+        id: has
+        # bucket/tee-deck.json only appears with Tee Deck's first public release
+        run: |
+          $has = Test-Path bucket-repo\bucket\tee-deck.json
+          "manifest=$($has.ToString().ToLower())" | Out-File $env:GITHUB_OUTPUT -Append
+          if (-not $has) { "::notice::No bucket/tee-deck.json yet (Tee Deck has no public release); nothing to test." }
+
       - name: Install Scoop
+        if: steps.has.outputs.manifest == 'true'
         run: |
           Invoke-RestMethod get.scoop.sh -OutFile install.ps1
           .\install.ps1 -RunAsAdmin   # the runner is an administrator
           Join-Path $env:USERPROFILE "scoop\shims" | Out-File $env:GITHUB_PATH -Append
 
       - name: scoop install
+        if: steps.has.outputs.manifest == 'true'
         run: |
           # straight from the checked-out manifest (Scoop won't add a bucket from a
           # local folder), so pull requests test their own version of it
@@ -41,6 +51,7 @@ jobs:
           scoop list tee-deck
 
       - name: Run it
+        if: steps.has.outputs.manifest == 'true'
         run: |
           $want = (Get-Content bucket-repo\bucket\tee-deck.json | ConvertFrom-Json).version
           $app = Join-Path $env:USERPROFILE "scoop\apps\tee-deck\current"
