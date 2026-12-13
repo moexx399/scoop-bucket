@@ -1,19 +1,19 @@
 {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/moexx399/vaultui/releases/download/v1.0.2/vaultui_1.0.2_windows_amd64.zip",
+            "url": "https://github.com/moexx399/vaultui/releases/download/v1.1.0/vaultui_1.1.0_windows_amd64.zip",
             "bin": [
                 "vaultui.exe"
             ],
-            "hash": "4093966145559c9294c10ff7452c6e82fc62620d99dc659ae89b1a16e3ed18cd"
+            "hash": "3d444bd75552599204751b1723a987987e501f16f8b76b803907b5347915e67a"
         },
         "arm64": {
-            "url": "https://github.com/moexx399/vaultui/releases/download/v1.0.2/vaultui_1.0.2_windows_arm64.zip",
+            "url": "https://github.com/moexx399/vaultui/releases/download/v1.1.0/vaultui_1.1.0_windows_arm64.zip",
             "bin": [
                 "vaultui.exe"
             ],
-            "hash": "9899527c5bbeff99f212c60458b42f245b131b785c00e636acfc444cce6f5b74"
+            "hash": "c4c61ce09c6e3b97f11f72ff848e71a4e5baf16773646e6700b1d4b69a0a620e"
         }
     },
     "homepage": "https://github.com/moexx399/vaultui",
