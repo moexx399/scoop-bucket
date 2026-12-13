@@ -1,0 +1,43 @@
+# Keeps bucket/square_impact.json on square_impact's latest release: checks
+# every 4 hours (or run it by hand from the Actions tab right after a release),
+# rewrites the version, URL and SHA-256, commits, then install-tests it.
+name: square_impact update
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: square-impact-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(python3 scripts/update_square_impact.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$version" ]; then echo "square_impact.json is up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/square_impact.json
+          git commit -m "square_impact $version"
+          git pull --rebase --quiet   # GoReleaser may have pushed meanwhile
+          git push
+
+  test:
+    # a push made with GITHUB_TOKEN doesn't start other workflows, so test here
+    needs: update
+    if: needs.update.outputs.version != ''
+    uses: ./.github/workflows/square-impact-test.yml
+    with:
+      ref: main

@@ -1,0 +1,55 @@
+# Installs square_impact with Scoop on Windows from this bucket and runs it.
+name: square_impact install test
+
+on:
+  push:
+    paths: [bucket/square_impact.json, .github/workflows/square-impact-test.yml]
+  pull_request:
+    paths: [bucket/square_impact.json, .github/workflows/square-impact-test.yml]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+
+jobs:
+  install:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: bucket-repo
+
+      - name: Install Scoop
+        run: |
+          Invoke-RestMethod get.scoop.sh -OutFile install.ps1
+          .\install.ps1 -RunAsAdmin   # the runner is an administrator
+          Join-Path $env:USERPROFILE "scoop\shims" | Out-File $env:GITHUB_PATH -Append
+
+      - name: scoop install
+        run: |
+          scoop bucket add moexx399 "$env:GITHUB_WORKSPACE\bucket-repo"
+          scoop install moexx399/square_impact   # fails on a hash mismatch
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          scoop list square_impact
+
+      - name: Run it
+        run: |
+          $want = (Get-Content bucket-repo\bucket\square_impact.json | ConvertFrom-Json).version
+          $out = square_impact version | Out-String
+          $out
+          if ($LASTEXITCODE) { throw "square_impact version failed" }
+          if ($out -notmatch "square_impact $([regex]::Escape($want))") { throw "not version $want" }
+          if ($out -notmatch "image processing: numpy") { throw "numpy isn't in use" }
+          $data = Join-Path $env:LOCALAPPDATA "square_impact"
+          if ($out -notmatch "shots and settings: $([regex]::Escape($data))") {
+            throw "shots and settings aren't in $data, so they'd be lost on scoop update"
+          }
+          $upd = square_impact update 2>&1 | Out-String
+          $upd
+          if ($upd -notmatch "scoop update square_impact") { throw "update doesn't point to Scoop" }

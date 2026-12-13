@@ -1,0 +1,27 @@
+{
+    "version": "0.19.0",
+    "description": "Instant high-speed replays from the Square Omni launch monitor's own cameras",
+    "homepage": "https://github.com/moexx399/square_impact",
+    "license": "MIT",
+    "notes": [
+        "Shots and settings are kept in %LOCALAPPDATA%\\square_impact (square_impact version shows where).",
+        "Update with: scoop update square_impact"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/moexx399/square_impact/releases/download/v0.19.0/square_impact-windows.zip",
+            "hash": "e2dffb54828b911ffd2f41b00f5a94aae068705623ab871c51829203c6211bcc"
+        }
+    },
+    "bin": "square_impact.exe",
+    "checkver": {
+        "github": "https://github.com/moexx399/square_impact"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/moexx399/square_impact/releases/download/v$version/square_impact-windows.zip"
+            }
+        }
+    }
+}
