@@ -54,3 +54,4 @@ jobs:
           $upd = square_impact update 2>&1 | Out-String
           $upd
           if ($upd -notmatch "scoop update square_impact") { throw "update doesn't point to Scoop" }
+          exit 0   # `update` exits 1 on purpose (Scoop does the updating); that's the pass
