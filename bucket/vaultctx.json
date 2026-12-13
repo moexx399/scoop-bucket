@@ -1,19 +1,19 @@
 {
-    "version": "0.2.0",
+    "version": "0.3.1",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/moexx399/vaultctx/releases/download/v0.2.0/vaultctx_0.2.0_windows_amd64.zip",
+            "url": "https://github.com/moexx399/vaultctx/releases/download/v0.3.1/vaultctx_0.3.1_windows_amd64.zip",
             "bin": [
                 "vaultctx.exe"
             ],
-            "hash": "4d557bd704ee8227e1c9e70fcea59cb4814aee9adcca95b9b06b7d47df193d72"
+            "hash": "e967aca35cb06988b4fffff841b57b8e209337a600cf7d636e9b6d318f357b82"
         },
         "arm64": {
-            "url": "https://github.com/moexx399/vaultctx/releases/download/v0.2.0/vaultctx_0.2.0_windows_arm64.zip",
+            "url": "https://github.com/moexx399/vaultctx/releases/download/v0.3.1/vaultctx_0.3.1_windows_arm64.zip",
             "bin": [
                 "vaultctx.exe"
             ],
-            "hash": "fedccaec5632e17fdb2a008aff7398949921b3c6fb449b7fe7c7680d1214176a"
+            "hash": "e896e07ec9122d5e030077fb460a74c058d272eec917d3fc9df5e578807b2d41"
         }
     },
     "homepage": "https://github.com/moexx399/vaultctx",
