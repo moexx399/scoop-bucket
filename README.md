@@ -10,6 +10,7 @@ scoop install moexx399/vaultctx
 | App | Description |
 | --- | --- |
 | [vaultctx](https://github.com/moexx399/vaultctx) | Switch between HashiCorp Vault contexts and cache their tokens |
+| [vaultui](https://github.com/moexx399/vaultui) | Terminal UI for HashiCorp Vault (installs vaultctx too) |
 
 Manifests in `bucket/` are updated automatically by GoReleaser when a
 release is published; don't edit them by hand.

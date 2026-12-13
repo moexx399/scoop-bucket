@@ -1,0 +1,25 @@
+{
+    "version": "1.0.2",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/moexx399/vaultui/releases/download/v1.0.2/vaultui_1.0.2_windows_amd64.zip",
+            "bin": [
+                "vaultui.exe"
+            ],
+            "hash": "4093966145559c9294c10ff7452c6e82fc62620d99dc659ae89b1a16e3ed18cd"
+        },
+        "arm64": {
+            "url": "https://github.com/moexx399/vaultui/releases/download/v1.0.2/vaultui_1.0.2_windows_arm64.zip",
+            "bin": [
+                "vaultui.exe"
+            ],
+            "hash": "9899527c5bbeff99f212c60458b42f245b131b785c00e636acfc444cce6f5b74"
+        }
+    },
+    "homepage": "https://github.com/moexx399/vaultui",
+    "license": "Apache-2.0",
+    "description": "Terminal UI for HashiCorp Vault, with vaultctx contexts",
+    "depends": [
+        "vaultctx"
+    ]
+}
