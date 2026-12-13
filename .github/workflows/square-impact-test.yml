@@ -33,8 +33,9 @@ jobs:
 
       - name: scoop install
         run: |
-          scoop bucket add moexx399 "$env:GITHUB_WORKSPACE\bucket-repo"
-          scoop install moexx399/square_impact   # fails on a hash mismatch
+          # straight from the checked-out manifest (Scoop won't add a bucket from a
+          # local folder), so pull requests test their own version of it
+          scoop install "$env:GITHUB_WORKSPACE\bucket-repo\bucket\square_impact.json"   # checks the hash
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           scoop list square_impact
 
