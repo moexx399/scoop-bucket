@@ -1,19 +1,19 @@
 {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/moexx399/ghstat/releases/download/v1.0.2/ghstat_1.0.2_windows_amd64.zip",
+            "url": "https://github.com/moexx399/ghstat/releases/download/v1.1.0/ghstat_1.1.0_windows_amd64.zip",
             "bin": [
                 "ghstat.exe"
             ],
-            "hash": "32562d56daed9a05dc1869f380cbc994d667e17537e61e653f633b4de7c48bfa"
+            "hash": "24dff6ca6bd4ea59d104b33542211fd6ae6dc285702785153b8c0f6588eb4d2e"
         },
         "arm64": {
-            "url": "https://github.com/moexx399/ghstat/releases/download/v1.0.2/ghstat_1.0.2_windows_arm64.zip",
+            "url": "https://github.com/moexx399/ghstat/releases/download/v1.1.0/ghstat_1.1.0_windows_arm64.zip",
             "bin": [
                 "ghstat.exe"
             ],
-            "hash": "29e748c27020d4d39c5ca57f7069371ebe3e708079e3f298261429447c14ea6a"
+            "hash": "8c02387b6c57c50451c14835daeda5f42e71aac9edb90106929a56f8fe7efbb6"
         }
     },
     "homepage": "https://github.com/moexx399/ghstat",
