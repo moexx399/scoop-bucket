@@ -1,0 +1,22 @@
+{
+    "version": "1.0.2",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/moexx399/ghstat/releases/download/v1.0.2/ghstat_1.0.2_windows_amd64.zip",
+            "bin": [
+                "ghstat.exe"
+            ],
+            "hash": "32562d56daed9a05dc1869f380cbc994d667e17537e61e653f633b4de7c48bfa"
+        },
+        "arm64": {
+            "url": "https://github.com/moexx399/ghstat/releases/download/v1.0.2/ghstat_1.0.2_windows_arm64.zip",
+            "bin": [
+                "ghstat.exe"
+            ],
+            "hash": "29e748c27020d4d39c5ca57f7069371ebe3e708079e3f298261429447c14ea6a"
+        }
+    },
+    "homepage": "https://github.com/moexx399/ghstat",
+    "license": "MIT",
+    "description": "GitHub Actions and commit check status for your repos, as a TUI, CLI summary and tmux badge"
+}
