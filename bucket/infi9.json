@@ -1,0 +1,22 @@
+{
+    "version": "0.1.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/moexx399/infi9/releases/download/v0.1.0/infi9_0.1.0_windows_amd64.zip",
+            "bin": [
+                "infi9.exe"
+            ],
+            "hash": "24f8aaa3e681028ac4b2f60e2ffc358697457f1bb6fbc9bb61402bd74555068b"
+        },
+        "arm64": {
+            "url": "https://github.com/moexx399/infi9/releases/download/v0.1.0/infi9_0.1.0_windows_arm64.zip",
+            "bin": [
+                "infi9.exe"
+            ],
+            "hash": "9a400adc98353a32563bd71f10fdc10a0cd573099cc4aaa546092ce7629aa68c"
+        }
+    },
+    "homepage": "https://github.com/moexx399/infi9",
+    "license": "Apache-2.0",
+    "description": "k9s-style terminal UI for Infisical (read-only)"
+}
