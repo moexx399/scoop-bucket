@@ -1,19 +1,19 @@
 {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/moexx399/infi9/releases/download/v0.5.0/infi9_0.5.0_windows_amd64.zip",
+            "url": "https://github.com/moexx399/infi9/releases/download/v0.6.0/infi9_0.6.0_windows_amd64.zip",
             "bin": [
                 "infi9.exe"
             ],
-            "hash": "ea5120dbcbb1c19ee12c84d93fc209f29d8004fe04616b0348b9ad94d34c215a"
+            "hash": "19e96caa95bef7bacc18abe88abd20aaec564d9bd5d094d945bff9a2b843a857"
         },
         "arm64": {
-            "url": "https://github.com/moexx399/infi9/releases/download/v0.5.0/infi9_0.5.0_windows_arm64.zip",
+            "url": "https://github.com/moexx399/infi9/releases/download/v0.6.0/infi9_0.6.0_windows_arm64.zip",
             "bin": [
                 "infi9.exe"
             ],
-            "hash": "64a01a48ff424fc61dc3938b6e407934ada23362f2834f8ef56d41d2d8ecffa7"
+            "hash": "d0ed3505f584d159679cca74bc47d221d02c577a90d3986e3c483f14fb172c6f"
         }
     },
     "homepage": "https://github.com/moexx399/infi9",
