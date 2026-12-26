@@ -276,6 +276,11 @@ class PublishTest(Case):
         self.assertEqual(len(self.pushed()), len(TOOLS) - 1)
         self.assertNotIn(f"{PLAIN} {NEW}", self.pushed())
 
+    def test_no_push(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(up.publish(TOOLS, self.files, [self.passed], self.out, root=self.root, push=False), [])
+        self.assertEqual(self.pushed(), [])
+
     def test_nothing_tested(self):
         self.assertEqual(self.publish([{}]), list(TOOLS))
         self.assertEqual(self.publish([]), list(TOOLS))

@@ -318,7 +318,7 @@ def git(root, *args, check=True):
                           cwd=root, check=check, text=True)
 
 
-def publish(tools, files, tested, source, root=ROOT, attempts=3):
+def publish(tools, files, tested, source, root=ROOT, attempts=3, push=True):
     """Commit and push the tested files. Returns the tools that couldn't be published.
 
     tested has one {tool: sha256} per test job; a file must have passed in all of them.
@@ -337,7 +337,7 @@ def publish(tools, files, tested, source, root=ROOT, attempts=3):
         except Problem as e:
             failed.append(name)
             annotate("error", name, e)
-    if not commits:
+    if not commits or not push:
         return failed
     for attempt in range(attempts):
         if git(root, "push", "origin", "HEAD:main", check=False).returncode == 0:
@@ -359,6 +359,7 @@ def main():
     p.add_argument("tool")
     p = commands.add_parser("publish")
     p.add_argument("--from", dest="source", required=True)
+    p.add_argument("--no-push", action="store_true", help="only commit, to rehearse it")
     args = parser.parse_args()
 
     with open(os.path.join(ROOT, "scripts", "packages.json"), encoding="utf-8") as fh:
@@ -373,7 +374,8 @@ def main():
         except Problem as e:
             sys.exit(f"{args.tool}: {e}")
         write_outputs(**files[args.tool])
-    elif publish(tools, files, json.loads(os.environ["TESTED"]), args.source):
+    elif publish(tools, files, json.loads(os.environ["TESTED"]), args.source,
+                   push=not args.no_push):
         sys.exit(1)
 
 
