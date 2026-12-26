@@ -5,10 +5,6 @@ SHA-256 hashes in the existing package file are ever changed. The URLs are built
 here, never copied from the release, and the hashes come from files downloaded
 and checked here.
 
-A tool's "unattested" is its last release from before it had attestations (and, for
-square_impact, checksums.txt). Those checks are skipped only to rebuild the file that
-is already on that version, never for an update. Remove it after the next release.
-
     check     find newer releases, verify them, write the new files to --out
     apply     put checked files into this working copy, to test them
     publish   commit and push the files that passed the tests
@@ -238,18 +234,13 @@ def check_tool(github, tool, text, rebuild=False):
     if not tag.startswith("v"):
         raise Problem(f"release tag {tag!r} isn't vX.Y.Z")
     version = tag[1:]
-    newer = parse_version(version) > parse_version(current.version)
-    if not newer and not rebuild:
+    if parse_version(version) <= parse_version(current.version) and not rebuild:
         return None
-    # check() then only accepts a file identical to the one that is already here
-    unattested = not newer and version == current.version == tool.get("unattested")
-    if unattested:
-        print(f"{tool['repo']}: v{version} has no attestations, only comparing it with {tool['file']}")
 
     assets = {a["name"]: a for a in release["assets"]}
     with tempfile.TemporaryDirectory() as folder:
         sums = None
-        if (tool["checksums"] and not unattested) or "checksums.txt" in assets:
+        if tool["checksums"] or "checksums.txt" in assets:
             path, _ = fetch(github, tool, version, "checksums.txt", assets, folder)
             sums = parse_checksums(read_text(path))
         sha_by_asset = {}
@@ -257,7 +248,7 @@ def check_tool(github, tool, text, rebuild=False):
             path, sha = fetch(github, tool, version, asset, assets, folder)
             if sums is not None and sums.get(asset) != sha:
                 raise Problem(f"{asset}: SHA-256 {sha} doesn't match checksums.txt ({sums.get(asset)})")
-            if tool.get("attested_by") and not unattested:
+            if tool.get("attested_by"):
                 github.verify_attestation(path, tool["repo"], tool["attested_by"], tag)
             sha_by_asset[asset] = sha
     return version, current.updated(tool, version, sha_by_asset)
