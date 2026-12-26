@@ -1,0 +1,2 @@
+# the same bytes on Windows, so the tests can compare hashes
+bucket/*.json text eol=lf
