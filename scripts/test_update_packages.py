@@ -127,6 +127,8 @@ class CheckTest(Case):
                 for t in TOOLS.values() if t.get("attested_by") for n in up.asset_names(t, NEW)}
         self.assertEqual(set(self.github.attested), want)
         self.assertEqual({w[1] for w in want}, {t["repo"] for t in TOOLS.values()})
+        for name, tool in TOOLS.items():
+            self.assertIs(tool["checksums"], True, name)
 
     def test_same_and_older_change_nothing(self):
         for version in (OLD, "1.2.2", "0.99.99"):
