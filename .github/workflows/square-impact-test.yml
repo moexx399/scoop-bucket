@@ -13,6 +13,9 @@ on:
         type: string
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
   install:
     runs-on: windows-latest
@@ -24,10 +27,16 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           path: bucket-repo
+          persist-credentials: false
 
       - name: Install Scoop
         run: |
-          Invoke-RestMethod get.scoop.sh -OutFile install.ps1
+          # a fixed version of the installer; to update it, change the commit and the hash
+          $commit = "e983215f03f87e63e341337fe106fb5fc9c35bd1"
+          $sha256 = "4d2e09ddc6deba5268dc8125f5234c16327cc3f39b104172e91fe3838ac9c639"
+          Invoke-WebRequest "https://raw.githubusercontent.com/ScoopInstaller/Install/$commit/install.ps1" -OutFile install.ps1
+          $got = (Get-FileHash install.ps1 -Algorithm SHA256).Hash
+          if ($got -ne $sha256) { throw "install.ps1 has SHA-256 $got, expected $sha256" }
           .\install.ps1 -RunAsAdmin   # the runner is an administrator
           Join-Path $env:USERPROFILE "scoop\shims" | Out-File $env:GITHUB_PATH -Append
 

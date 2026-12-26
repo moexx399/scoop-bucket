@@ -8,14 +8,15 @@ on:
     - cron: "17 */4 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency: square-impact-update
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to push the new manifest
     outputs:
       version: ${{ steps.check.outputs.version }}
     steps:
@@ -38,6 +39,8 @@ jobs:
     # a push made with GITHUB_TOKEN doesn't start other workflows, so test here
     needs: update
     if: needs.update.outputs.version != ''
+    permissions:
+      contents: read
     uses: ./.github/workflows/square-impact-test.yml
     with:
       ref: main
