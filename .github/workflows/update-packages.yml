@@ -56,11 +56,12 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read
-    outputs:   # the SHA-256 of each file that passed
-      vaultctx: ${{ steps.passed.outputs.vaultctx }}
-      vaultui: ${{ steps.passed.outputs.vaultui }}
-      infi9: ${{ steps.passed.outputs.infi9 }}
-      ghstat: ${{ steps.passed.outputs.ghstat }}
+    outputs:   # the SHA-256 of each file that passed; a job can only report its own tool
+      vaultctx: ${{ matrix.tool == 'vaultctx' && steps.passed.outputs.vaultctx || '' }}
+      vaultui: ${{ matrix.tool == 'vaultui' && steps.passed.outputs.vaultui || '' }}
+      infi9: ${{ matrix.tool == 'infi9' && steps.passed.outputs.infi9 || '' }}
+      ghstat: ${{ matrix.tool == 'ghstat' && steps.passed.outputs.ghstat || '' }}
+      square_impact: ${{ matrix.tool == 'square_impact' && steps.passed.outputs.square_impact || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

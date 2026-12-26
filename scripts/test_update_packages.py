@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -20,8 +21,8 @@ import update_packages as up
 
 with open(os.path.join(up.ROOT, "scripts", "packages.json"), encoding="utf-8") as fh:
     TOOLS = json.load(fh)
-ATTESTED = "vaultctx"       # has checksums and attestations
-PLAIN = "ghstat"            # has checksums only
+ATTESTED = "vaultctx"
+PLAIN = "ghstat"
 OLD, NEW = "1.2.3", "1.3.0"
 
 
@@ -125,7 +126,7 @@ class CheckTest(Case):
         want = {(n, t["repo"], t["attested_by"], f"v{NEW}")
                 for t in TOOLS.values() if t.get("attested_by") for n in up.asset_names(t, NEW)}
         self.assertEqual(set(self.github.attested), want)
-        self.assertEqual({w[1] for w in want}, {"moexx399/vaultctx", "moexx399/vaultui"})
+        self.assertEqual({w[1] for w in want}, {t["repo"] for t in TOOLS.values()})
 
     def test_same_and_older_change_nothing(self):
         for version in (OLD, "1.2.2", "0.99.99"):
@@ -202,6 +203,54 @@ class CheckTest(Case):
         self.github.bad_attestations.add(up.asset_names(TOOLS[ATTESTED], NEW)[-1])
         self.assert_only_fails(ATTESTED, "attestation check failed")
 
+    def unattested(self, on, release, listed):
+        """PLAIN's file is on version `on`; its latest release has no checksums.txt or attestations."""
+        tool = {**TOOLS[PLAIN], "unattested": listed}
+        self.github = FakeGitHub(release)
+        self.github.bad_attestations.update(up.asset_names(tool, release))
+        assets = self.github.releases[tool["repo"]]["assets"]
+        assets[:] = [a for a in assets if a["name"] != "checksums.txt"]
+        shas = {n: self.github.asset(tool, n)["digest"].removeprefix("sha256:") if on == release else "0" * 64
+                for n in up.asset_names(tool, release)}
+        package = up.PackageFile(tool, self.text(PLAIN))
+        shas = {n.replace(release, on): sha for n, sha in shas.items()}
+        up.write_text(os.path.join(self.root, tool["file"]), package.updated(tool, on, shas))
+        return mock.patch.dict(TOOLS, {PLAIN: tool})
+
+    def test_unattested_release_can_only_be_rebuilt(self):
+        with self.unattested(on=OLD, release=OLD, listed=OLD):
+            self.assertEqual(self.check(), ({}, []))        # on schedule: up to date
+            files, _ = self.check(rebuild=True)
+            self.assertEqual(files[PLAIN]["version"], OLD)
+            self.assertEqual(self.text(PLAIN, self.out), self.text(PLAIN))
+            # and only if the files are still the same
+            asset = up.asset_names(TOOLS[PLAIN], OLD)[0]
+            entry = self.github.asset(TOOLS[PLAIN], asset)
+            self.github.files[entry["browser_download_url"]] = b"tampered"
+            del entry["digest"]
+            files, failed = self.check(rebuild=True)
+            self.assertIn(PLAIN, failed)
+            self.assertIn(f"doesn't match release v{OLD}", self.log.getvalue())
+
+    def test_unattested_never_allows_an_update(self):
+        for listed in (NEW, OLD):
+            for rebuild in (False, True):
+                with self.subTest(listed=listed, rebuild=rebuild), self.unattested(OLD, NEW, listed):
+                    files, failed = self.check(rebuild=rebuild)
+                    self.assertNotIn(PLAIN, files)
+                    self.assertEqual(failed, [PLAIN])
+                    self.assertIn("has no checksums.txt", self.log.getvalue())
+
+    def test_other_versions_are_not_excused(self):
+        with self.unattested(on=NEW, release=NEW, listed=OLD):
+            files, failed = self.check(rebuild=True)
+            self.assertIn(PLAIN, failed)
+
+    def test_older_release_is_not_excused(self):
+        with self.unattested(on=NEW, release=OLD, listed=OLD):
+            files, failed = self.check(rebuild=True)
+            self.assertIn(PLAIN, failed)
+
     def test_network_error(self):
         del self.github.releases["moexx399/ghstat"]
         self.assert_only_fails(PLAIN, "KeyError")
@@ -238,6 +287,17 @@ class GitHubTest(unittest.TestCase):
             run.return_value = subprocess.CompletedProcess([], 1, "", "no attestations")
             with self.assertRaisesRegex(up.Problem, "no attestations"):
                 up.GitHub().verify_attestation("/x/f.zip", "moexx399/vaultui", "w", "v1.3.0")
+
+
+class WorkflowTest(unittest.TestCase):
+    def test_each_test_job_only_reports_its_own_tool(self):
+        text = up.read_text(os.path.join(up.ROOT, ".github", "workflows", "update-packages.yml"))
+        blocks = re.findall(r"^    outputs:   # the SHA-256 of each file that passed.*\n((?:      .*\n)+)", text, re.MULTILINE)
+        self.assertEqual(len(blocks), len(re.findall(r"^  test-\w+:$", text, re.MULTILINE)))
+        self.assertTrue(blocks)
+        for block in blocks:
+            self.assertEqual(block.splitlines(), [
+                f"      {n}: ${{{{ matrix.tool == '{n}' && steps.passed.outputs.{n} || '' }}}}" for n in TOOLS])
 
 
 class PublishTest(Case):

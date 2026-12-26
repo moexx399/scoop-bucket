@@ -13,15 +13,5 @@
             "hash": "f7358b59ab8cdd35fb4b58e2636c0cc93039c2c31e27b641943b42bd5567a89e"
         }
     },
-    "bin": "square_impact.exe",
-    "checkver": {
-        "github": "https://github.com/moexx399/square_impact"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/moexx399/square_impact/releases/download/v$version/square_impact-windows.zip"
-            }
-        }
-    }
+    "bin": "square_impact.exe"
 }

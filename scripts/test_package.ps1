@@ -22,3 +22,15 @@ $out = if ($Tool -eq "vaultui") { vaultui -version | Out-String } else { & $Tool
 $out
 if ($LASTEXITCODE) { throw "$Tool doesn't run" }
 if ($out -notmatch "(^|\s)v?$([regex]::Escape($Version))(\s|$)") { throw "$Tool isn't version $Version" }
+
+if ($Tool -eq "square_impact") {
+  if ($out -notmatch "image processing: numpy") { throw "numpy isn't in use" }
+  $data = Join-Path $env:LOCALAPPDATA "square_impact"
+  if ($out -notmatch "shots and settings: $([regex]::Escape($data))") {
+    throw "shots and settings aren't in $data, so they'd be lost on scoop update"
+  }
+  $upd = square_impact update 2>&1 | Out-String
+  $upd
+  if ($upd -notmatch "scoop update square_impact") { throw "update doesn't point to Scoop" }
+  exit 0   # `update` exits 1 on purpose (Scoop does the updating); that's the pass
+}
