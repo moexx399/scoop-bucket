@@ -1,0 +1,40 @@
+{
+  "vaultctx": {
+    "repo": "moexx399/vaultctx",
+    "checksums": true,
+    "attested_by": ".github/workflows/release.yml",
+    "file": "bucket/vaultctx.json",
+    "assets": [
+      "vaultctx_{version}_windows_amd64.zip",
+      "vaultctx_{version}_windows_arm64.zip"
+    ]
+  },
+  "vaultui": {
+    "repo": "moexx399/vaultui",
+    "checksums": true,
+    "attested_by": ".github/workflows/release.yml",
+    "file": "bucket/vaultui.json",
+    "assets": [
+      "vaultui_{version}_windows_amd64.zip",
+      "vaultui_{version}_windows_arm64.zip"
+    ]
+  },
+  "infi9": {
+    "repo": "moexx399/infi9",
+    "checksums": true,
+    "file": "bucket/infi9.json",
+    "assets": [
+      "infi9_{version}_windows_amd64.zip",
+      "infi9_{version}_windows_arm64.zip"
+    ]
+  },
+  "ghstat": {
+    "repo": "moexx399/ghstat",
+    "checksums": true,
+    "file": "bucket/ghstat.json",
+    "assets": [
+      "ghstat_{version}_windows_amd64.zip",
+      "ghstat_{version}_windows_arm64.zip"
+    ]
+  }
+}

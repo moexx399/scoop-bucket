@@ -1,7 +1,6 @@
 """Point bucket/square_impact.json at square_impact's latest GitHub release.
 
-square_impact's releases don't push here (the other manifests come from
-GoReleaser), so the square-impact-update workflow runs this on a schedule.
+square_impact's releases don't push here, so the square-impact-update workflow runs this on a schedule.
 Prints the new version, or nothing if the manifest is already current.
 Standard library only; GITHUB_TOKEN (optional) avoids API rate limits.
 """

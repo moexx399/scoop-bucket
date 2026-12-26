@@ -1,0 +1,159 @@
+# Keeps the package files on each tool's latest release. The source repos have no
+# access to this one: everything is fetched from their public releases.
+#
+#   check    read-only: finds newer releases, verifies the files, writes new package files
+#   test     read-only: installs those files and runs the tools
+#   publish  pushes exactly the files that passed; runs nothing it downloaded
+#
+# To update right after a release, run it from the Actions tab. On a pull request
+# it remakes every file from the current releases, tests them and rehearses the publish
+# job without pushing.
+name: update packages
+
+on:
+  schedule:
+    - cron: "7 */4 * * *"
+  workflow_dispatch:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: update-packages-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      files: ${{ steps.check.outputs.files }}
+      failed: ${{ steps.check.outputs.failed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}   # API rate limit and gh attestation verify
+          REBUILD: ${{ github.event_name == 'pull_request' && '--rebuild' || '' }}
+        run: python3 scripts/update_packages.py check --out "$RUNNER_TEMP/package-files" ${REBUILD:+"$REBUILD"}
+      - if: steps.check.outputs.changed != '[]'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-files
+          path: ${{ runner.temp }}/package-files
+          if-no-files-found: error
+
+  test-windows:
+    needs: check
+    if: needs.check.outputs.changed != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: ${{ fromJSON(needs.check.outputs.changed) }}
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:   # the SHA-256 of each file that passed
+      vaultctx: ${{ steps.passed.outputs.vaultctx }}
+      vaultui: ${{ steps.passed.outputs.vaultui }}
+      infi9: ${{ steps.passed.outputs.infi9 }}
+      ghstat: ${{ steps.passed.outputs.ghstat }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-files
+          path: package-files
+      - id: file
+        env:
+          FILES: ${{ needs.check.outputs.files }}
+          TOOL: ${{ matrix.tool }}
+          REBUILD: ${{ github.event_name == 'pull_request' && '--rebuild' || '' }}
+        shell: bash
+        run: python3 scripts/update_packages.py apply --from package-files ${REBUILD:+"$REBUILD"} "$TOOL"
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          # a fixed version of the installer; to update it, change the commit and the hash
+          $commit = "e983215f03f87e63e341337fe106fb5fc9c35bd1"
+          $sha256 = "4d2e09ddc6deba5268dc8125f5234c16327cc3f39b104172e91fe3838ac9c639"
+          Invoke-WebRequest "https://raw.githubusercontent.com/ScoopInstaller/Install/$commit/install.ps1" -OutFile install.ps1 -MaximumRetryCount 4 -RetryIntervalSec 10
+          $got = (Get-FileHash install.ps1 -Algorithm SHA256).Hash
+          if ($got -ne $sha256) { throw "install.ps1 has SHA-256 $got, expected $sha256" }
+          .\install.ps1 -RunAsAdmin   # the runner is an administrator
+          Join-Path $env:USERPROFILE "scoop\shims" | Out-File $env:GITHUB_PATH -Append
+      - name: Install and run it
+        env:
+          TOOL: ${{ matrix.tool }}
+          VERSION: ${{ steps.file.outputs.version }}
+        shell: pwsh
+        run: .\scripts\test_package.ps1 $env:TOOL $env:VERSION
+      - id: passed
+        env:
+          TOOL: ${{ matrix.tool }}
+          SHA256: ${{ steps.file.outputs.sha256 }}
+        shell: bash
+        run: echo "$TOOL=$SHA256" >> "$GITHUB_OUTPUT"
+
+  rehearse:
+    # the publish job without the push, for pull requests
+    needs: [check, test-windows]
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.check.outputs.changed != '[]'
+      && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-files
+          path: ${{ runner.temp }}/package-files
+      - env:
+          FILES: ${{ needs.check.outputs.files }}
+          TESTED: '[${{ toJSON(needs.test-windows.outputs) }}]'
+        run: python3 scripts/update_packages.py publish --no-push --from "$RUNNER_TEMP/package-files"
+
+  publish:
+    needs: [check, test-windows]
+    # a tool whose tests failed is left out; the others still go through
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.check.outputs.changed != '[]'
+      && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to push the new package files
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true   # for the push
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-files
+          path: ${{ runner.temp }}/package-files
+      - env:
+          FILES: ${{ needs.check.outputs.files }}
+          TESTED: '[${{ toJSON(needs.test-windows.outputs) }}]'
+        run: python3 scripts/update_packages.py publish --from "$RUNNER_TEMP/package-files"
+
+  result:
+    # turns the run red if any tool failed its check
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          FAILED: ${{ needs.check.outputs.failed }}
+        run: |
+          echo "failed: $FAILED"
+          [ "$FAILED" = "[]" ]
