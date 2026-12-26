@@ -18,18 +18,16 @@ scoop install moexx399/vaultctx
 Manifests in `bucket/` are updated automatically after a release is published;
 don't edit them by hand.
 
-`vaultctx`, `vaultui`, `infi9` and `ghstat` are kept current by the `update packages`
+All apps except `tee-deck` are kept current by the `update packages`
 workflow. Every 4 hours (or when run from the Actions tab) it looks for a newer release,
-checks the downloads against the release's `checksums.txt` and, for vaultctx and vaultui,
-their build attestation. It installs the result with Scoop on Windows, and only then
+checks the downloads against the release's `checksums.txt` and
+their build attestations. It installs the result with Scoop on Windows, and only then
 pushes it. The tools' own repos need no access to this one.
 
-`square_impact.json` is
-kept current by the `square_impact update` workflow, which checks for a new
-release every 4 hours (run it from the Actions tab to update at once) and
-then install-tests it with Scoop on Windows. `tee-deck.json` works the same way
-(the `tee-deck update` workflow, every 4 hours): each Tee Deck release carries its
-own manifest, which is copied here once the zip's SHA-256 checks out.
+`tee-deck.json` is kept current by the `tee-deck update` workflow, which checks for a
+newer release every 4 hours (run it from the Actions tab to update at once). Each Tee
+Deck release carries its own manifest, which is copied here once the zip's SHA-256
+checks out, then install-tested with Scoop on Windows.
 
 GitHub turns scheduled workflows off after 60 days without activity in a public repo. If
 updates stop, turn the workflows back on in the Actions tab.

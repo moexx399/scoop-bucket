@@ -22,6 +22,8 @@
   "infi9": {
     "repo": "moexx399/infi9",
     "checksums": true,
+    "attested_by": ".github/workflows/release.yml",
+    "unattested": "0.6.2",
     "file": "bucket/infi9.json",
     "assets": [
       "infi9_{version}_windows_amd64.zip",
@@ -31,10 +33,22 @@
   "ghstat": {
     "repo": "moexx399/ghstat",
     "checksums": true,
+    "attested_by": ".github/workflows/release.yml",
+    "unattested": "1.2.1",
     "file": "bucket/ghstat.json",
     "assets": [
       "ghstat_{version}_windows_amd64.zip",
       "ghstat_{version}_windows_arm64.zip"
+    ]
+  },
+  "square_impact": {
+    "repo": "moexx399/square_impact",
+    "checksums": true,
+    "attested_by": ".github/workflows/build-exe.yml",
+    "unattested": "0.19.1",
+    "file": "bucket/square_impact.json",
+    "assets": [
+      "square_impact-windows.zip"
     ]
   }
 }

@@ -3,7 +3,7 @@
 Tee Deck's releases don't push here, so the tee-deck-update workflow runs this on a schedule. Each
 release carries its own Scoop manifest (tee-deck.json, made by tee-deck's tools/release/package.sh);
 this copies it after checking the zip it points at hashes to what it says.
-Prints the new version, or nothing if the manifest is already current or there is no public release yet.
+Prints the new version, or nothing if there is no newer release or no public release yet.
 Standard library only; GITHUB_TOKEN (optional) avoids API rate limits.
 """
 import hashlib
@@ -12,6 +12,8 @@ import os
 import sys
 import urllib.error
 import urllib.request
+
+from update_packages import Problem, parse_version
 
 REPO = "moexx399/tee-deck"
 MANIFEST_ASSET = "tee-deck.json"
@@ -39,8 +41,13 @@ def main():
     if os.path.exists(MANIFEST):
         with open(MANIFEST, encoding="utf-8") as fh:
             current = json.load(fh)
-    if current and current["version"] == version:
-        return
+    try:
+        if current and parse_version(version) <= parse_version(current["version"]):
+            print(f"release {version} isn't newer than {current['version']}", file=sys.stderr)
+            return
+        parse_version(version)
+    except Problem as e:
+        sys.exit(str(e))
 
     assets = {a["name"]: a for a in release["assets"]}
     if MANIFEST_ASSET not in assets:
